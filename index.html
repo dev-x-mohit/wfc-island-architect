@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WFC Island Architect — Isometric Cartography</title>
+
+  <!-- Google Fonts: Fraunces (Display Serif) & Space Mono (Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5.3.3 CDN -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="cartography-shell container-fluid py-3 px-3 px-lg-4">
+    <!-- Header Bar -->
+    <header class="carto-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3">
+      <div class="d-flex align-items-center gap-3">
+        <!-- Unique SVG Brand Logo: Isometric Tile + Compass Rose -->
+        <svg
+          class="brand-logo"
+          width="48"
+          height="48"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="WFC Island Architect Logo"
+        >
+          <circle cx="32" cy="32" r="29" fill="#f3ead8" stroke="#2b2118" stroke-width="2.2" />
+          <circle cx="32" cy="32" r="25" stroke="#0284c7" stroke-width="1" stroke-dasharray="3 3" />
+          <!-- Isometric Island Diamond -->
+          <path d="M32 14L50 24L32 34L14 24L32 14Z" fill="#15803d" stroke="#2b2118" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M14 24L32 34V46L14 36V24Z" fill="#d4b483" stroke="#2b2118" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M50 24L32 34V46L50 36V24Z" fill="#0284c7" stroke="#2b2118" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Compass North Needle -->
+          <path d="M32 4L35 12H29L32 4Z" fill="#b45309" stroke="#2b2118" stroke-width="1.2" />
+          <circle cx="32" cy="24" r="2.5" fill="#f3ead8" stroke="#2b2118" stroke-width="1.2" />
+        </svg>
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <h1 class="brand-title mb-0">WFC Island Architect</h1>
+            <span class="badge carto-badge">SHANNON ENTROPY</span>
+          </div>
+          <p class="brand-subtitle mb-0">
+            Procedural Isometric Cartography via Wave Function Collapse &amp; Constraint Propagation
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Utility Controls -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="input-group input-group-sm seed-group">
+          <span class="input-group-text carto-addon">SEED</span>
+          <input
+            type="text"
+            id="seedInput"
+            class="form-control carto-input"
+            aria-label="World Seed"
+            maxlength="16"
+          />
+          <button
+            class="btn carto-btn-outline"
+            id="newSeedBtn"
+            type="button"
+            title="Generate random seed (R)"
+          >
+            🎲
+          </button>
+        </div>
+
+        <select id="gridSizeSelect" class="form-select form-select-sm carto-select" aria-label="Grid Size">
+          <option value="10">10×10 Archipelago</option>
+          <option value="14" selected>14×14 Atoll</option>
+          <option value="18">18×18 Continent</option>
+        </select>
+
+        <button
+          id="muteBtn"
+          type="button"
+          class="btn btn-sm carto-btn-outline"
+          aria-pressed="false"
+          title="Toggle Sound (M)"
+        >
+          🔊 Sound On
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="row g-3 align-items-stretch">
+      <!-- Left/Center: Isometric Map Canvas & Brush Bar -->
+      <section class="col-12 col-xl-8 d-flex flex-column gap-3">
+        <div class="carto-frame position-relative flex-grow-1 d-flex flex-column">
+          <!-- Cartographic Corner Flourishes -->
+          <span class="corner-mark tl" aria-hidden="true"></span>
+          <span class="corner-mark tr" aria-hidden="true"></span>
+          <span class="corner-mark bl" aria-hidden="true"></span>
+          <span class="corner-mark br" aria-hidden="true"></span>
+
+          <!-- Top Map Toolbar -->
+          <div class="map-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button id="stepBtn" type="button" class="btn btn-sm carto-btn-primary" title="Collapse 1 lowest-entropy tile (Space)">
+                ⏭ Step
+              </button>
+              <button id="autoBtn" type="button" class="btn btn-sm carto-btn-accent" title="Toggle Auto-Collapse (A)">
+                ▶ Auto-Collapse
+              </button>
+              <button id="undoBtn" type="button" class="btn btn-sm carto-btn-outline" title="Undo last collapse (Z)" disabled>
+                ↩ Undo
+              </button>
+              <button id="resetBtn" type="button" class="btn btn-sm carto-btn-outline" title="Reset grid with current seed (X)">
+                ↺ Reset
+              </button>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input carto-switch" type="checkbox" id="entropyToggle" checked />
+                <label class="form-check-label mono-label" for="entropyToggle" title="Toggle Shannon Entropy Overlay (E)">
+                  Entropy Overlay
+                </label>
+              </div>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input carto-switch" type="checkbox" id="oceanBorderToggle" checked />
+                <label class="form-check-label mono-label" for="oceanBorderToggle" title="Constrain map edges to ocean">
+                  Sea Border
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Isometric Canvas -->
+          <div class="canvas-stage position-relative flex-grow-1" id="canvasStage">
+            <canvas id="islandCanvas" tabindex="0" aria-label="Isometric WFC Island Map"></canvas>
+
+            <!-- Floating Map Compass Rose -->
+            <svg class="map-compass" width="68" height="68" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="rgba(243,234,216,0.78)" stroke="#2b2118" stroke-width="1.4" />
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#6b5a48" stroke-width="0.8" stroke-dasharray="2 2" />
+              <polygon points="40,8 45,35 40,40 35,35" fill="#b45309" stroke="#2b2118" stroke-width="1" />
+              <polygon points="40,72 45,45 40,40 35,45" fill="#f3ead8" stroke="#2b2118" stroke-width="1" />
+              <polygon points="72,40 45,45 40,40 45,35" fill="#2b2118" />
+              <polygon points="8,40 35,45 40,40 35,35" fill="#f3ead8" stroke="#2b2118" stroke-width="1" />
+              <text x="40" y="21" text-anchor="middle" font-family="Space Mono, monospace" font-size="8" font-weight="700" fill="#2b2118">N</text>
+            </svg>
+
+            <!-- Hover / Cursor Inspector Pill -->
+            <div class="tile-inspector" id="tileInspector">
+              <span class="mono-label" id="inspectorCoords">Tile (0, 0)</span>
+              <span class="inspector-sep">•</span>
+              <span id="inspectorStatus">Hover or use arrows to inspect</span>
+            </div>
+          </div>
+
+          <!-- Biome Brush Selector Bar -->
+          <div class="brush-bar px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-1" id="biomePalette" role="group" aria-label="Biome Brush Selector">
+              <!-- Populated by app.js -->
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <label for="speedSlider" class="mono-label mb-0">Speed</label>
+              <input type="range" id="speedSlider" class="form-range carto-range" min="1" max="10" value="6" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Algorithm Telemetry HUD & How-to-Play Legend -->
+      <aside class="col-12 col-xl-4 d-flex flex-column gap-3">
+        <!-- Live Algorithm Telemetry HUD -->
+        <div class="carto-panel p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h2 class="panel-heading mb-0">Algorithm Telemetry</h2>
+            <span class="status-pill" id="solverStatusPill">READY</span>
+          </div>
+
+          <!-- Collapse Progress -->
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mono-label mb-1">
+              <span>Map Collapse Progress</span>
+              <span id="progressText">0 / 196 (0%)</span>
+            </div>
+            <div class="progress carto-progress">
+              <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Telemetry Readouts -->
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <div class="telemetry-card">
+                <div class="telemetry-label">Min Entropy H(c)</div>
+                <div class="telemetry-value" id="minEntropyVal">—</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="telemetry-card">
+                <div class="telemetry-label">Last Ripple Depth</div>
+                <div class="telemetry-value" id="rippleDepthVal">0 cells</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="telemetry-card">
+                <div class="telemetry-label">Propagation Steps</div>
+                <div class="telemetry-value" id="propStepsVal">0</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="telemetry-card">
+                <div class="telemetry-label">Contradictions</div>
+                <div class="telemetry-value" id="contradictionsVal">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Biome Distribution -->
+          <div>
+            <div class="mono-label mb-2">Biome Distribution</div>
+            <div id="biomeStats" class="d-flex flex-column gap-1"></div>
+          </div>
+        </div>
+
+        <!-- How-to-Play & Adjacency Legend -->
+        <div class="carto-panel p-3 flex-grow-1">
+          <h2 class="panel-heading mb-2">Cartographer&rsquo;s Field Guide</h2>
+          <ul class="guide-list mb-3">
+            <li>
+              <strong>Watch WFC Solve:</strong> Press <kbd>Space</kbd> for <em>Step</em> (collapses the lowest-entropy tile) or <kbd>A</kbd> for <em>Auto-Collapse</em>.
+            </li>
+            <li>
+              <strong>Manual Sculpting:</strong> Pick a Biome brush (<kbd>1</kbd>–<kbd>6</kbd>) and click any uncollapsed tile to force it, watching constraints ripple outward.
+            </li>
+            <li>
+              <strong>Smart Click:</strong> With <em>Weighted Pick</em> (<kbd>0</kbd>) active, clicking any tile collapses it using its valid probability weights.
+            </li>
+            <li>
+              <strong>Keyboard Nav:</strong> Arrow keys / <kbd>WASD</kbd> move cursor, <kbd>Enter</kbd> collapses, <kbd>E</kbd> toggles Entropy Overlay, <kbd>M</kbd> mutes audio.
+            </li>
+          </ul>
+
+          <div class="mono-label mb-2">Biome Adjacency Rules</div>
+          <div class="adjacency-grid" id="adjacencyLegend"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
