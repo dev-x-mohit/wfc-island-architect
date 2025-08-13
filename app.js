@@ -516,10 +516,10 @@ class IsometricRenderer {
   }
 
   resize(gridSize) {
-    const rect = this.canvas.parentElement.getBoundingClientRect();
+    const rect = this.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    this.width = Math.max(320, rect.width);
-    this.height = Math.max(320, rect.height);
+    this.width = Math.max(320, rect.width || this.canvas.parentElement.clientWidth);
+    this.height = Math.max(320, rect.height || this.canvas.parentElement.clientHeight);
     this.canvas.width = Math.floor(this.width * dpr);
     this.canvas.height = Math.floor(this.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1106,8 +1106,14 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('resize', () => renderer.resize(engine.size));
+if (typeof ResizeObserver !== 'undefined' && dom.canvas.parentElement) {
+  new ResizeObserver(() => renderer.resize(engine.size)).observe(dom.canvas.parentElement);
+}
 
 function frameLoop(timestamp) {
+  if (Math.abs(dom.canvas.clientWidth - renderer.width) > 2 || Math.abs(dom.canvas.clientHeight - renderer.height) > 2) {
+    renderer.resize(engine.size);
+  }
   if (autoRunning) {
     const speedVal = Number(dom.speedSlider.value);
     const intervalMs = Math.max(18, 340 - speedVal * 32);
